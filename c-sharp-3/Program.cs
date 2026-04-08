@@ -5,7 +5,7 @@ namespace ProducerConsumerTasks
 {
     class Storage
     {
-        private Queue<int> queue = new Queue<int>();
+        private Queue<string> queue = new Queue<string>();
         private SemaphoreSlim empty; 
         private SemaphoreSlim full; 
         private SemaphoreSlim mutex;
@@ -15,12 +15,12 @@ namespace ProducerConsumerTasks
             full = new SemaphoreSlim(0, capacity);
             mutex = new SemaphoreSlim(1, 1);
         }
-        public void Put(int item, string producerName)
+        public void Put(string item, string producerName) 
         {
             empty.Wait(); 
             mutex.Wait(); 
             queue.Enqueue(item);
-            Console.WriteLine($"{producerName} виробив: {item}. У сховищі: {queue.Count}");
+            Console.WriteLine($"{producerName} виробив: [{item}]. У сховищі: {queue.Count}");
             mutex.Release(); 
             full.Release();  
         }
@@ -28,8 +28,8 @@ namespace ProducerConsumerTasks
         {
             full.Wait();  
             mutex.Wait(); 
-            int item = queue.Dequeue();
-            Console.WriteLine($"{consumerName} спожив: {item}. У сховищі: {queue.Count}");
+            string item = queue.Dequeue();
+            Console.WriteLine($"{consumerName} спожив: [{item}]. У сховищі: {queue.Count}");
             mutex.Release(); 
             empty.Release(); 
         }
@@ -49,7 +49,8 @@ namespace ProducerConsumerTasks
         {
             for (int i = 1; i <= _itemsToProduce; i++)
             {
-                _storage.Put(i, _name);
+                string itemToPut = $"{_name}-деталь_{i}";
+                _storage.Put(itemToPut, _name);
             }
         }
     }
@@ -93,8 +94,7 @@ namespace ProducerConsumerTasks
             threadP2.Join();
             threadC1.Join();
             threadC2.Join();
-
-            Console.WriteLine("Усі потоки завершили роботу.");
+            Console.WriteLine("Усі потоки завершили роботу");
         }
     }
 }
