@@ -72,4 +72,29 @@ namespace ProducerConsumerTasks
             }
         }
     }
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Storage storage = new Storage(capacity: 5);
+            Producer p1 = new Producer("Виробник-1", storage, 10);
+            Producer p2 = new Producer("Виробник-2", storage, 5);
+            Consumer c1 = new Consumer("Споживач-1", storage, 8);
+            Consumer c2 = new Consumer("Споживач-2", storage, 7);
+            Thread threadP1 = new Thread(p1.Work);
+            Thread threadP2 = new Thread(p2.Work);
+            Thread threadC1 = new Thread(c1.Work);
+            Thread threadC2 = new Thread(c2.Work);
+            threadP1.Start();
+            threadP2.Start();
+            threadC1.Start();
+            threadC2.Start();
+            threadP1.Join();
+            threadP2.Join();
+            threadC1.Join();
+            threadC2.Join();
+
+            Console.WriteLine("Усі потоки завершили роботу.");
+        }
+    }
 }
