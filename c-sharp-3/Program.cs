@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading;
+using System.Linq;
 namespace ProducerConsumerTasks
 {
     class Storage
@@ -75,25 +76,47 @@ namespace ProducerConsumerTasks
     }
     class Program
     {
+        static int[] DistributeTasks(int totalItems, int threadsCount)
+        {
+            int[] distribution = new int[threadsCount];
+            int baseCount = totalItems / threadsCount;
+            int remainder = totalItems % threadsCount;
+            for (int i = 0; i < threadsCount; i++)
+            {
+                distribution[i] = baseCount + (i < remainder ? 1 : 0);
+            }
+            return distribution;
+        } 
         static void Main(string[] args)
         {
-            Storage storage = new Storage(capacity: 5);
-            Producer p1 = new Producer("Виробник-1", storage, 10);
-            Producer p2 = new Producer("Виробник-2", storage, 5);
-            Consumer c1 = new Consumer("Споживач-1", storage, 8);
-            Consumer c2 = new Consumer("Споживач-2", storage, 7);
-            Thread threadP1 = new Thread(p1.Work);
-            Thread threadP2 = new Thread(p2.Work);
-            Thread threadC1 = new Thread(c1.Work);
-            Thread threadC2 = new Thread(c2.Work);
-            threadP1.Start();
-            threadP2.Start();
-            threadC1.Start();
-            threadC2.Start();
-            threadP1.Join();
-            threadP2.Join();
-            threadC1.Join();
-            threadC2.Join();
+            const int totalItems = 15;  
+            const int capacity = 5;     
+            const int numProducers = 2; 
+            const int numConsumers = 2; 
+            Storage storage = new Storage(capacity);
+            int[] producerLimits = DistributeTasks(totalItems, numProducers);
+            int[] consumerLimits = DistributeTasks(totalItems, numConsumers);
+            Thread[] producerThreads = new Thread[numProducers];
+            Thread[] consumerThreads = new Thread[numConsumers];
+            for (int i = 0; i < numProducers; i++)
+            {
+                int id = i + 1;
+                Producer p = new Producer($"Виробник-{id}", storage, producerLimits[i]);
+                Producer p2 = new Producer("Виробник-2", storage, 5);
+                producerThreads[i] = new Thread(p.Work);
+                Console.WriteLine($"Виробник-{id} створить: {producerLimits[i]} деталей");
+            } 
+            for (int i = 0; i < numConsumers; i++)
+            {
+                int id = i + 1;
+                Consumer c = new Consumer($"Споживач-{id}", storage, consumerLimits[i]);
+                consumerThreads[i] = new Thread(c.Work);
+                Console.WriteLine($"Споживач-{id} використає: {consumerLimits[i]} деталей"); 
+            }
+            foreach (var t in producerThreads) t.Start();
+            foreach (var t in consumerThreads) t.Start();
+            foreach (var t in producerThreads) t.Join();
+            foreach (var t in consumerThreads) t.Join();
             Console.WriteLine("Усі потоки завершили роботу");
         }
     }
