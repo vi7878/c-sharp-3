@@ -34,4 +34,42 @@ namespace ProducerConsumerTasks
             empty.Release(); 
         }
     }
+    class Producer
+    {
+        private readonly Storage _storage;
+        private readonly string _name;
+        private readonly int _itemsToProduce;
+        public Producer(string name, Storage storage, int itemsToProduce)
+        {
+            _name = name;
+            _storage = storage;
+            _itemsToProduce = itemsToProduce;
+        }
+        public void Work()
+        {
+            for (int i = 1; i <= _itemsToProduce; i++)
+            {
+                _storage.Put(i, _name);
+            }
+        }
+    }
+    class Consumer
+    {
+        private readonly Storage _storage;
+        private readonly string _name;
+        private readonly int _itemsToConsume;
+        public Consumer(string name, Storage storage, int itemsToConsume)
+        {
+            _name = name;
+            _storage = storage;
+            _itemsToConsume = itemsToConsume;
+        }
+        public void Work()
+        {
+            for (int i = 1; i <= _itemsToConsume; i++)
+            {
+                _storage.Get(_name);
+            }
+        }
+    }
 }
